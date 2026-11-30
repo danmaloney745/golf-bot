@@ -1,0 +1,29 @@
+2026-11-30T19:10:20.033Z Mode book, target weekend 2026-12-05/2026-12-06, opens 2026-11-30 19:16
+2026-11-30T19:12:03.907Z Logged in
+2026-11-30T19:12:09.152Z Clock (early): BRS is 41ms ahead of AWS (±63ms; readings 45, 4, 39, 41, 60)
+2026-11-30T19:15:30.033Z sat: 2 player(s)
+2026-11-30T19:15:30.067Z sun: 3 player(s)
+2026-11-30T19:15:35.191Z Clock (late): BRS is 20ms ahead of AWS (±59ms; readings 44, 16, 20, 33, 19)
+2026-11-30T19:15:35.192Z Clock: using late reading, BRS 20ms (±59ms)
+2026-11-30T19:15:57.205Z [sun] 2026-12-06 check sent -2998ms, 223ms: 08:20 Not Live Yet(The timesheet for this competition will become live on 30-No) | 08:28 Not Live Yet(The timesheet for this competition will become live on 30-No) | 08:36 Not Live Yet(The timesheet for this competition will become live on 30-No) | 08:44 Not Live Yet(The timesheet for this competition will become live on 30-No) | 08:52 Not Live Yet(The timesheet for this competition will become live on 30-No) | 09:00 Not Live Yet(The timesheet for this competition will become live on 30-No)
+2026-11-30T19:15:57.230Z [sat] 2026-12-05 check sent -2999ms, 249ms: 08:20 Not Live Yet(The timesheet for this competition will become live on 30-No) | 08:28 Not Live Yet(The timesheet for this competition will become live on 30-No) | 08:36 Not Live Yet(The timesheet for this competition will become live on 30-No) | 08:44 Not Live Yet(The timesheet for this competition will become live on 30-No) | 08:52 Not Live Yet(The timesheet for this competition will become live on 30-No) | 09:00 Not Live Yet(The timesheet for this competition will become live on 30-No)
+2026-11-30T19:16:00.100Z [sat] 2026-12-05 check sent -91ms, 211ms: 08:20 open(3) | 08:28 open(3) | 08:36 open(3) | 08:44 open(3) | 08:52 open(3) | 09:00 open(3)
+2026-11-30T19:16:00.101Z [sat] 2026-12-05: first competition slot is 08:20; trying it last
+2026-11-30T19:16:00.101Z [sat] 2026-12-05 entry open: seen by poller 0 after 9 requests; last closed check sent at -336ms (-91ms)
+2026-11-30T19:16:00.102Z [sat] 2026-12-05 08:28: opening booking link (+122ms)
+2026-11-30T19:16:00.179Z [sun] 2026-12-06 check sent -57ms, 256ms: 08:20 open(3) | 08:28 open(3) | 08:36 Unavailable(locked until 19:18:14) | 08:44 open(3) | 08:52 open(3) | 09:00 open(3)
+2026-11-30T19:16:00.179Z [sun] 2026-12-06: first competition slot is 08:20; trying it last
+2026-11-30T19:16:00.179Z [sun] 2026-12-06 entry open: seen by poller 0 after 9 requests; last closed check sent at -338ms (-57ms)
+2026-11-30T19:16:00.179Z [sun] 2026-12-06 08:28: opening booking link (+199ms)
+2026-11-30T19:16:01.546Z [sun] 2026-12-06 08:28: locked by another member until 19:19:01Z; next slot (+1566ms)
+2026-11-30T19:16:01.546Z [sun] 2026-12-06 08:44: opening booking link (+1566ms)
+2026-11-30T19:16:02.964Z [sat] 2026-12-05 08:28: form open (+2984ms)
+2026-11-30T19:16:03.124Z [sat] 2026-12-05 08:28: submitted (on it already: Maloney, Daniel, Member not in list; added: Hugh Crowther; members 3585, 3593, -3; BRS scripts were ready) (+3144ms)
+2026-11-30T19:16:03.144Z [sun] 2026-12-06 08:44: locked by another member until 19:19:02Z; next slot (+3164ms)
+2026-11-30T19:16:03.145Z [sun] 2026-12-06 08:52: opening booking link (+3165ms)
+2026-11-30T19:16:05.549Z [sun] 2026-12-06 08:52: form open (+5569ms)
+2026-11-30T19:16:05.831Z [sun] 2026-12-06 08:52: submitted (on it already: Maloney, Daniel, Member not in list; added: Mark Armstrong, Hugh Crowther; members 3585, 3589, 3593, -3; BRS scripts were ready) (+5851ms)
+2026-11-30T19:16:13.137Z [sat] 2026-12-05 08:28: confirmed (+13157ms)
+2026-11-30T19:16:15.848Z [sun] 2026-12-06 08:52: confirmed (+15868ms)
+2026-11-30T19:16:17.447Z sat: booked 08:28
+2026-11-30T19:16:17.447Z sun: booked 08:52
