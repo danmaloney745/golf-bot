@@ -1,0 +1,27 @@
+2026-12-07T19:49:20.783Z Mode dry-run, target weekend 2026-12-19/2026-12-20, opens 2026-12-14 19:16
+2026-12-07T19:49:23.052Z Rehearsal: 2026-12-10 and 2026-12-11 as Sat/Sun, 15:00-16:00, opening at 2026-12-07T19:50:03.052Z
+2026-12-07T19:49:26.859Z Logged in
+2026-12-07T19:49:33.053Z sat: 3 player(s)
+2026-12-07T19:49:33.076Z sun: 3 player(s)
+2026-12-07T19:49:39.219Z Clock (late): BRS is 26ms ahead of AWS (±80ms; readings 26, 45, 14, 31, 0)
+2026-12-07T19:49:39.219Z Clock: using late reading, BRS 26ms (±80ms)
+2026-12-07T19:50:00.344Z [sun] 2026-12-11 check sent -2998ms, 316ms: no slots in window
+2026-12-07T19:50:00.392Z [sat] 2026-12-10 check sent -2998ms, 364ms: no slots in window
+2026-12-07T19:50:23.109Z [sun] 2026-12-11: nothing opened within 20s of the opening time
+2026-12-07T19:50:23.162Z [sat] 2026-12-10: nothing opened within 20s of the opening time
+2026-12-07T19:51:05.034Z [sun] 2026-12-11: no slot with room for everyone; entering 2 without Hugh Crowther
+2026-12-07T19:51:05.108Z [sat] 2026-12-10: no slot with room for everyone; entering 2 without Hugh Crowther
+2026-12-07T19:55:03.596Z [sun] 2026-12-11: nothing entered within 300s of opening
+2026-12-07T19:55:04.747Z [sat] 2026-12-10: nothing entered within 300s of opening
+2026-12-07T19:55:05.755Z [sat] retrying on its own for up to 509s
+2026-12-07T19:55:05.989Z [sat] 2026-12-10 check sent +302729ms, 234ms: no slots in window
+2026-12-07T19:55:05.989Z [sat] 2026-12-10 entry open: seen by poller 0 after 1 requests; last closed check sent at n/a (+302729ms)
+2026-12-07T19:55:05.989Z [sat] 2026-12-10: no slot with room for everyone; entering 2 without Hugh Crowther
+2026-12-07T20:00:07.185Z [sat] 2026-12-10: nothing entered within 300s of opening
+2026-12-07T20:00:08.297Z [sun] retrying on its own for up to 207s
+2026-12-07T20:00:08.479Z [sun] 2026-12-11 check sent +605271ms, 182ms: no slots in window
+2026-12-07T20:00:08.479Z [sun] 2026-12-11 entry open: seen by poller 0 after 1 requests; last closed check sent at n/a (+605271ms)
+2026-12-07T20:00:08.479Z [sun] 2026-12-11: no slot with room for everyone; entering 2 without Hugh Crowther
+2026-12-07T20:03:38.191Z [sun] 2026-12-11: nothing entered within 207s of opening
+2026-12-07T20:03:39.241Z sat: not booked
+2026-12-07T20:03:39.241Z sun: not booked
