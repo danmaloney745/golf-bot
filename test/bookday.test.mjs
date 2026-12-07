@@ -311,3 +311,17 @@ test("a member number the rebuilt box lacks is added, not skipped", async () => 
   await bookDay(page, config, "2026-11-28", partners, book);
   assert.deepEqual(sent, [["3585", "3589", "3593"]]);
 });
+
+test("competition slots are found by the banner's name, whatever BRS labels them", () => {
+  const slot = (reservation_type, reservation, n = 4) => ({ tee_time: { reservation_type, reservation, participants: [], bookable: true, url: "/c/b/t/1/20261212/0828" } });
+  const data = { times: {
+    "08:28": { ...slot("Men Members", "9 Hole Single Stableford Shotgun Start"), competition_start: { name: "9 Hole Single Stableford Shotgun Start", start_time: "08:28", num_bookable_players: 4 } },
+    "08:36": slot("Men Members", "9 Hole Single Stableford Shotgun Start"),
+    "11:56": { ...slot("Lady Members", "Ladies 9H Jingle & Mingle Shotgun Start"), competition_start: { name: "Ladies 9H Jingle & Mingle Shotgun Start", start_time: "11:56", num_bookable_players: 3 } },
+    "13:00": slot("Member", "James Farrelly"),
+    "14:52": slot(null, null),
+  } };
+  const { slots, firstComp } = parseSheet(data, "2026-12-12");
+  assert.deepEqual(slots.map((s) => [s.time, s.comp, s.free]), [["08:28", true, 4], ["08:36", true, 4], ["11:56", true, 3], ["13:00", false, 4], ["14:52", false, 4]]);
+  assert.equal(firstComp, "08:28");
+});

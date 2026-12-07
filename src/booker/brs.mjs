@@ -23,12 +23,20 @@ export function parseSheet(data, dayIso) {
   const ymd = dayIso.replaceAll("-", "");
   const slots = [];
   let firstComp = null;
-  // Competitions cap the group (3 at Craddockstown, the 4th space shows "x"); casual slots take 4.
-  const compCap = Object.values(data?.times || {}).map((v) => v?.competition_start?.num_bookable_players).find((n) => n > 0) || 3;
+  // Each competition has a banner (competition_start) naming it and its group size; its slots carry
+  // that name as `reservation`. Labels vary week to week ("Members Competition", "Men Members"), and
+  // ordinary bookings also carry a name (the member's), so the banner name is the reliable link.
+  const banners = new Map(); // competition name -> players per slot
+  for (const v of Object.values(data?.times || {})) {
+    const cs = v?.competition_start;
+    if (cs?.name) banners.set(String(cs.name).trim(), cs.num_bookable_players > 0 ? cs.num_bookable_players : 3);
+  }
   for (const [time, v] of Object.entries(data?.times || {})) {
     const t = v?.tee_time;
     if (!t || !/^\d{2}:\d{2}$/.test(time)) continue;
-    const comp = /competition/i.test(t.reservation_type || "");
+    const name = String(t.reservation || "").trim();
+    const comp = (name && banners.has(name)) || /competition/i.test(t.reservation_type || "");
+    const compCap = (name && banners.get(name)) || 3;
     const people = Array.isArray(t.participants) ? t.participants : [];
     slots.push({
       time, comp,
