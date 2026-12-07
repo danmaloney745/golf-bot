@@ -408,7 +408,10 @@ export async function bookDay(page, config, dayIso, partners, { dryRun, watchOnl
   // The competition's first tee time: "skip" never tries it, "fallback" tries it after every other
   // slot in the window, "target" goes for it first.
   const firstSlot = config.firstSlot || (config.skipFirstCompetitionSlot ? "skip" : "target");
-  const targets = (sheet) => sheet.slots.filter((s) => s.bookable && (!config.competitionsOnly || s.comp) && (!config.emptyOnly || !s.taken)
+  const lo = toMinutes(config.earliestTeeTime), hi = toMinutes(config.latestTeeTime);
+  // Only slots inside the time window count, so a free slot at 11:00 never triggers a two-ball at 08:30.
+  const targets = (sheet) => sheet.slots.filter((s) => s.bookable && toMinutes(s.time) >= lo && toMinutes(s.time) <= hi
+    && (!config.competitionsOnly || s.comp) && (!config.emptyOnly || !s.taken)
     && !(firstSlot === "skip" && sheet.firstComp && toMinutes(s.time) <= toMinutes(sheet.firstComp)) && ready(s));
   const prioritise = (list, sheet) => {
     if (firstSlot !== "fallback" || !sheet.firstComp) return list;

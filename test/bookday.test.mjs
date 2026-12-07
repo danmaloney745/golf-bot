@@ -377,3 +377,10 @@ test("BRS error page, and someone else has the slot now: moves on to the next", 
   assert.deepEqual(r, { time: "08:36", unconfirmed: false, dropped: [] });
   assert.deepEqual(submitted, ["08:28", "08:36"]);
 });
+
+test("free slots outside the window never cause a two-ball", async () => {
+  const rows = [{ time: "08:28", comp: true, people: ["A", "B", null, "x"] }, { time: "11:00", comp: true, people: [null, null, null, "x"] }];
+  const r = await bookDay(fakePage(rows), { ...config, latestTeeTime: "09:00", twoBallAfterSeconds: 0, retryWindowSeconds: 1 }, "2026-12-12", partners, opts);
+  assert.equal(r.time, null, "08:28 only has 1 space and 11:00 is outside the window: nothing to enter");
+  assert.deepEqual(r.dropped, []);
+});
