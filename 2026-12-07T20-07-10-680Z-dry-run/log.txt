@@ -1,0 +1,19 @@
+2026-12-07T20:07:10.713Z Mode dry-run, target weekend 2026-12-19/2026-12-20, opens 2026-12-14 19:16
+2026-12-07T20:07:13.098Z Rehearsal: 2026-12-10 and 2026-12-11 as Sat/Sun, 12:00-14:00, opening at 2026-12-07T20:07:53.098Z
+2026-12-07T20:07:16.950Z Logged in
+2026-12-07T20:07:23.099Z sat: 3 player(s)
+2026-12-07T20:07:23.115Z sun: 3 player(s)
+2026-12-07T20:07:29.195Z Clock (late): BRS is 28ms ahead of AWS (±74ms; readings 28, 60, 28, 3, 17)
+2026-12-07T20:07:29.195Z Clock: using late reading, BRS 28ms (±74ms)
+2026-12-07T20:07:50.326Z [sat] 2026-12-10 check sent -2998ms, 253ms: 12:04 open(4) | 12:12 open(4) | 12:20 open(4) | 12:28 open(4) | 12:36 open(4) | 12:44 open(4) | 12:52 open(4) | 13:00 open(4) | 13:08 open(4) | 13:16 open(4) | 13:24 open(3) | 13:32 open(4) | 13:40 open(4) | 13:48 open(4) | 13:56 open(4)
+2026-12-07T20:07:50.326Z [sat] 2026-12-10 entry open: seen by poller 0 after 1 requests; last closed check sent at n/a (-2998ms)
+2026-12-07T20:07:50.327Z [sat] 2026-12-10 12:04: opening booking link (-2743ms)
+2026-12-07T20:07:50.328Z [sun] 2026-12-11 check sent -2997ms, 255ms: 12:04 open(4) | 12:12 open(4) | 12:20 open(4) | 12:28 open(4) | 12:36 open(4) | 12:44 open(4) | 12:52 open(4) | 13:00 open(3) | 13:08 open(4) | 13:16 open(4) | 13:24 open(4) | 13:32 open(4) | 13:40 open(4) | 13:48 open(4) | 13:56 open(4)
+2026-12-07T20:07:50.328Z [sun] 2026-12-11 entry open: seen by poller 0 after 1 requests; last closed check sent at n/a (-2997ms)
+2026-12-07T20:07:50.328Z [sun] 2026-12-11 12:04: opening booking link (-2742ms)
+2026-12-07T20:07:52.646Z [sat] 2026-12-10 12:04: form open (-424ms)
+2026-12-07T20:07:53.052Z [sun] 2026-12-11 12:04: form open (-18ms)
+2026-12-07T20:07:55.115Z [sun] 2026-12-11 12:04: players entered (on it already: Maloney, Daniel; added: Mark Armstrong, Hugh Crowther; members 3585, 3589, 3593; BRS scripts were ready) (+2045ms)
+2026-12-07T20:07:55.128Z [sat] 2026-12-10 12:04: players entered (on it already: Maloney, Daniel; added: Mark Armstrong, Hugh Crowther; members 3585, 3589, 3593; BRS scripts were ready) (+2058ms)
+2026-12-07T20:07:55.694Z sat: booked 12:04
+2026-12-07T20:07:55.694Z sun: booked 12:04
