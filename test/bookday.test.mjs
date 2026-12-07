@@ -29,8 +29,19 @@ function feed(rows, firstComp) {
  * formBackAtSubmit -> the form comes back (rejected) until Create Booking is pressed the slow way.
  */
 function fakePage(rows, { form = ["Maloney, Daniel"], picked = [], firstComp = null, lockedTimes = [], opened = [],
-  refusedAtSubmit = [], silentAtSubmit = [], formBackAtSubmit = [], submitted = [], sent = [] } = {}) {
-  let current = null, pressed = false, slowPressed = false, boxes = [];
+  refusedAtSubmit = [], silentAtSubmit = [], formBackAtSubmit = [], submitted = [], sent = [],
+  errorAtSubmit = [], wentThroughAtSubmit = [], takenAtSubmit = [] } = {}) {
+  let current = null, pressed = false, slowPressed = false, boxes = [], errorNow = false;
+  const erroredBefore = new Set();
+  // BRS's "members system is not currently available" page, once per listed time.
+  const onSubmit = () => {
+    const row = rows.find((r) => r.time === current);
+    const listed = [...errorAtSubmit, ...wentThroughAtSubmit, ...takenAtSubmit].includes(current);
+    if (!listed || erroredBefore.has(current)) return;
+    erroredBefore.add(current); errorNow = true;
+    if (wentThroughAtSubmit.includes(current)) { row.people = ["Daniel Maloney", "Hugh Crowther", null, "x"]; row.bookable = false; }
+    if (takenAtSubmit.includes(current)) { row.people = ["Someone", "Else", "Entirely", "x"]; row.bookable = false; }
+  };
   const refused = () => pressed && refusedAtSubmit.includes(current);
   const silent = () => pressed && silentAtSubmit.includes(current);
   const formBack = () => pressed && formBackAtSubmit.includes(current) && !slowPressed;
@@ -48,7 +59,7 @@ function fakePage(rows, { form = ["Maloney, Daniel"], picked = [], firstComp = n
     };
   });
   const doc = {
-    querySelector: (sel) => (sel.startsWith("form") ? { querySelectorAll: () => boxes, requestSubmit: () => { pressed = true; submitted.push(current); sent.push(boxes.map((b) => b.value).filter(Boolean)); } } : null),
+    querySelector: (sel) => (sel.startsWith("form") ? { querySelectorAll: () => boxes, requestSubmit: () => { pressed = true; submitted.push(current); sent.push(boxes.map((b) => b.value).filter(Boolean)); onSubmit(); } } : null),
     querySelectorAll: () => boxes,
     getElementById: () => ({}),
   };
@@ -66,10 +77,12 @@ function fakePage(rows, { form = ["Maloney, Daniel"], picked = [], firstComp = n
     click: async () => {},
   };
   const request = { get: async () => ({ ok: () => true, status: () => 200, json: async () => feed(rows, firstComp) }) };
-  const answer = () => (pressed && !refused() && !silent() && !formBack() ? "Booking confirmed. Your booking is confirmed." : "Tee sheet");
+  const answer = () => (errorNow ? "The members system is not currently available. We apologise for the inconvenience."
+    : pressed && !refused() && !silent() && !formBack() ? "Booking confirmed. Your booking is confirmed." : "Tee sheet");
   return {
     context: () => ({ request }),
-    goto: async (url) => { const m = url.match(/\/(\d{4})$/); current = m ? `${m[1].slice(0, 2)}:${m[1].slice(2)}` : null; pressed = false; slowPressed = false; boxes = makeBoxes(); opened.push(current); },
+    goto: async (url) => { const m = url.match(/\/(\d{4})$/); current = m ? `${m[1].slice(0, 2)}:${m[1].slice(2)}` : null; pressed = false; slowPressed = false; errorNow = false; boxes = makeBoxes(); opened.push(current); },
+    title: async () => (errorNow ? "BRS Golf Tee Booking - The members system is not currently available." : "BRS Golf Tee Booking"),
     getByText: () => ({ first() { return this; }, or() { return { first() { return this; }, waitFor: async () => {} }; } }),
     waitForURL: () => new Promise(() => {}),
     waitForFunction: async () => {},
@@ -280,10 +293,21 @@ test("refused at Create Booking ('locked by another user'): moves straight on to
   assert.ok(Date.now() - t0 < 1000);
 });
 
-test("no confirmation and no refusal: stops, so it can't double-book", async () => {
+test("no confirmation, BRS's data shows it's not booked and still free: submits it again", async () => {
   const submitted = [];
   const rows = ["08:12", "08:20"].map((time) => ({ time, comp: true, people: empty }));
-  const r = await bookDay(fakePage(rows, { silentAtSubmit: ["08:12"], submitted }), config, "2026-11-28", partners, book);
+  await bookDay(fakePage(rows, { silentAtSubmit: ["08:12"], submitted }), config, "2026-11-28", partners, book);
+  assert.deepEqual(submitted.slice(0, 2), ["08:12", "08:12"], "checked, then tried 08:12 again");
+});
+
+test("no confirmation and BRS's data won't load: stops, so it can't double-book", async () => {
+  const submitted = [];
+  const rows = ["08:12", "08:20"].map((time) => ({ time, comp: true, people: empty }));
+  const page = fakePage(rows, { silentAtSubmit: ["08:12"], submitted });
+  const request = page.context().request;
+  const get = request.get;
+  request.get = async (...a) => { if (submitted.length) throw new Error("BRS not answering"); return get(...a); };
+  const r = await bookDay(page, config, "2026-11-28", partners, book);
   assert.deepEqual(r, { time: "08:12", unconfirmed: true, dropped: [] });
   assert.deepEqual(submitted, ["08:12"], "never pressed Create Booking on another slot");
 });
@@ -324,4 +348,32 @@ test("competition slots are found by the banner's name, whatever BRS labels them
   const { slots, firstComp } = parseSheet(data, "2026-12-12");
   assert.deepEqual(slots.map((s) => [s.time, s.comp, s.free]), [["08:28", true, 4], ["08:36", true, 4], ["11:56", true, 3], ["13:00", false, 4], ["14:52", false, 4]]);
   assert.equal(firstComp, "08:28");
+});
+
+// ---- BRS falls over after Create Booking (7 Dec)
+
+const empty3 = [null, null, null, "x"];
+
+test("BRS error page, slot still free: submits the same slot again and books it", async () => {
+  const submitted = [];
+  const rows = ["08:28", "08:36"].map((time) => ({ time, comp: true, people: [...empty3] }));
+  const r = await bookDay(fakePage(rows, { errorAtSubmit: ["08:28"], submitted }), config, "2026-12-12", partners, book);
+  assert.deepEqual(r, { time: "08:28", unconfirmed: false, dropped: [] });
+  assert.deepEqual(submitted, ["08:28", "08:28"]);
+});
+
+test("BRS error page, but the entry went through: reports it booked and doesn't submit again", async () => {
+  const submitted = [];
+  const rows = ["08:28", "08:36"].map((time) => ({ time, comp: true, people: [...empty3] }));
+  const r = await bookDay(fakePage(rows, { wentThroughAtSubmit: ["08:28"], submitted }), config, "2026-12-12", partners, book);
+  assert.deepEqual(r, { time: "08:28", unconfirmed: false, dropped: [] });
+  assert.deepEqual(submitted, ["08:28"]);
+});
+
+test("BRS error page, and someone else has the slot now: moves on to the next", async () => {
+  const submitted = [];
+  const rows = ["08:28", "08:36"].map((time) => ({ time, comp: true, people: [...empty3] }));
+  const r = await bookDay(fakePage(rows, { takenAtSubmit: ["08:28"], submitted }), config, "2026-12-12", partners, book);
+  assert.deepEqual(r, { time: "08:36", unconfirmed: false, dropped: [] });
+  assert.deepEqual(submitted, ["08:28", "08:36"]);
 });

@@ -46,6 +46,7 @@ export function parseSheet(data, dayIso) {
       // An empty slot comes with no participants at all; a part-booked one lists all four spaces.
       free: people.length ? people.filter((p) => p && p.name == null).length : (comp ? compCap : 4),
       taken: people.filter((p) => p && p.name && String(p.name).toLowerCase() !== "x").length,
+      names: people.map((p) => p && p.name).filter((n) => n && String(n).toLowerCase() !== "x"),
       reason: t.reason || null,
       detail: t.detail || null,
     });
@@ -218,7 +219,9 @@ async function enterPlayers(page, people, { submit }) {
   return r;
 }
 
-async function tryBook(page, config, dayIso, slot, names, { dryRun, snap, log, mark }) {
+const BRS_DOWN = /members system is not currently available|service unavailable|bad gateway|gateway time-?out|too many requests/i;
+
+async function tryBook(page, config, dayIso, slot, names, { dryRun, snap, log, mark, verify }) {
   // Opening the booking link is exactly what Book Now does. BRS may still give the slot to someone
   // else before we press Create Booking (seen 23 Nov), so the answer to that press is checked too.
   mark(`${slot.time}: opening booking link`);
@@ -237,6 +240,8 @@ async function tryBook(page, config, dayIso, slot, names, { dryRun, snap, log, m
   }
   if (!(await form.count())) {
     if (/\/tee-sheet\//.test(page.url())) throw new LockedError("");
+    const text = `${await page.title().catch(() => "")} ${await page.locator("body").innerText().catch(() => "")}`;
+    if (BRS_DOWN.test(text)) { snap(`${dayIso}-${slot.time.replace(":", "")}-brs-error`, { quick: true }); throw new RetryError("BRS error page when opening the link"); }
     throw new Error("Booking form didn't open");
   }
   mark(`${slot.time}: form open`);
@@ -260,6 +265,8 @@ async function tryBook(page, config, dayIso, slot, names, { dryRun, snap, log, m
   if (isConfirmed) {
     mark(`${slot.time}: confirmed`);
     await snap(`${dayIso}-${slot.time.replace(":", "")}-result`);
+    const s = await verify(slot.time, { tries: 3 }).catch(() => undefined);
+    if (s) log(`${dayIso} ${slot.time}: on BRS now: ${s.names.join(", ") || "nobody listed"}`);
     return true;
   }
   // Refused: BRS says another member holds the slot and shows no confirmation, so the entry didn't go
@@ -282,15 +289,29 @@ async function tryBook(page, config, dayIso, slot, names, { dryRun, snap, log, m
     mark(`${slot.time}: submitted (slow way)`);
     return afterSubmit(true);
   }
-  // Anything else is unclear: the entry may have gone through, so never move on to another slot.
-  await snap(`${dayIso}-${slot.time.replace(":", "")}-result`);
-  throw new SubmittedError("Submitted, but no confirmation message seen");
+  // Anything else is unclear (on 7 Dec: BRS's "members system is not currently available" page).
+  // Check BRS's own slot data to see what actually happened, instead of stopping blind.
+  const pageText = `${await page.title().catch(() => "")} ${body}`;
+  const why = BRS_DOWN.test(pageText) ? "BRS error page" : "no confirmation";
+  snap(`${dayIso}-${slot.time.replace(":", "")}-unclear`, { quick: true });
+  await sleep(1000); // let BRS finish whatever it was doing with the entry
+  const s = await verify(slot.time, { tries: 30 });
+  if (s === undefined) throw new SubmittedError(`${why}, and BRS's slot data wouldn't load to check`);
+  if (s && s.names.some((n) => nameMatches(n, people[0].name))) {
+    mark(`${slot.time}: ${why}, but BRS shows the booking went through (${s.names.join(", ")})`);
+    return true;
+  }
+  if (s && s.bookable) throw new RetryError(`${why}; not booked and ${slot.time} still free`);
+  throw new LockedError(""); // not booked, and someone else has it now: next slot
   };
   return afterSubmit(false);
 }
 
 /** Thrown once the final button has been pressed: the entry may exist, so trying another slot could double-book. */
 export class SubmittedError extends Error {}
+
+/** BRS fell over, but the slot is still free and not ours: try the same slot again. */
+export class RetryError extends Error {}
 
 /** Another member is holding the slot. `until` is when their lock runs out (ms), so it can be tried again. */
 export class LockedError extends Error {
@@ -370,6 +391,15 @@ export async function bookDay(page, config, dayIso, partners, { dryRun, watchOnl
   const group = [...partners], dropped = [];
   const me = Object.values(config.players).find((p) => p.isBookingAccount).name;
   // Each player as BRS knows them: member number, and the "Surname, First" label its lists use.
+  // Read BRS's slot data for one tee time (who's on it, still bookable?). undefined if BRS won't answer.
+  const verify = async (time, { tries = 30 } = {}) => {
+    for (let i = 0; i < tries && Date.now() < deadline; i++) {
+      try { return (await fetchSheet(request, config, dayIso)).slots.find((x) => x.time === time) || null; }
+      catch { await sleep(1000); }
+    }
+    return undefined;
+  };
+  const attempts = new Map(); // tee time -> retries after BRS errors
   const person = (name) => ({ name, id: Object.values(config.players).find((p) => p.name === name)?.memberId ?? null, label: name.split(" ").reverse().join(", ") });
   const request = page.context().request;
   const ready = (s) => (retryAt.get(s.time) ?? 0) <= Date.now();
@@ -421,11 +451,22 @@ export async function bookDay(page, config, dayIso, partners, { dryRun, watchOnl
     }
     for (const slot of slots) {
       try {
-        if (await tryBook(page, config, dayIso, slot, [me, ...group].map(person), { dryRun, snap, log, mark })) return { time: slot.time, unconfirmed: false, dropped };
+        if (await tryBook(page, config, dayIso, slot, [me, ...group].map(person), { dryRun, snap, log, mark, verify })) return { time: slot.time, unconfirmed: false, dropped };
       } catch (e) {
         if (e instanceof SubmittedError) {
           log(`${dayIso} ${slot.time}: ${e.message}. Stopping this day so it can't double-book; check BRS.`);
           return { time: slot.time, unconfirmed: true, dropped };
+        }
+        if (e instanceof RetryError) {
+          const n = (attempts.get(slot.time) || 0) + 1;
+          attempts.set(slot.time, n);
+          if (n <= 3) {
+            mark(`${slot.time}: ${e.message}; trying it again (${n} of 3)`);
+            break; // fresh slot data, then the same slot first again
+          }
+          mark(`${slot.time}: ${e.message}; tried 3 times, next slot`);
+          retryAt.set(slot.time, Infinity);
+          continue;
         }
         if (e instanceof LockedError) {
           retryAt.set(slot.time, e.until);
