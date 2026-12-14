@@ -6,7 +6,7 @@
   "opensAt": "19:16",
   "competitionsOnly": true,
   "earliestTeeTime": "07:00",
-  "latestTeeTime": "09:00",
+  "latestTeeTime": "09:40",
   "retryWindowSeconds": 300,
   "players": {
     "dan": {
