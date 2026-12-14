@@ -384,3 +384,23 @@ test("free slots outside the window never cause a two-ball", async () => {
   assert.equal(r.time, null, "08:28 only has 1 space and 11:00 is outside the window: nothing to enter");
   assert.deepEqual(r.dropped, []);
 });
+
+test("window follows the first slot: first competition tee time plus the next N", async () => {
+  const opened = [];
+  const times = ["08:36", "08:44", "08:52", "09:00", "09:08"];
+  const rows = times.map((time) => ({ time, comp: true, people: empty }));
+  const page = fakePage(rows, { lockedTimes: times, opened });
+  const r = await bookDay(page, { ...config, earliestTeeTime: "00:00", latestTeeTime: "23:59", slotsAfterFirst: 2, retryWindowSeconds: 1 }, "2026-12-19", partners, opts);
+  assert.equal(r.time, null);
+  assert.deepEqual([...new Set(opened)], ["08:36", "08:44", "08:52"], "never went past the first slot + 2");
+});
+
+test("the window moves when the first slot does", async () => {
+  const { windowFilter, parseSheet } = await import("../src/booker/brs.mjs");
+  const mk = (first) => parseSheet(feed(["06:52", "07:00", "07:08", "07:16", "08:36", "08:44", "08:52", "09:00"].filter((t) => t >= first).map((time) => ({ time, comp: true, people: empty })), null), "2026-06-20");
+  const cfg = { competitionsOnly: true, slotsAfterFirst: 2, earliestTeeTime: "00:00", latestTeeTime: "23:59" };
+  for (const [first, want] of [["06:52", ["06:52", "07:00", "07:08"]], ["08:36", ["08:36", "08:44", "08:52"]]]) {
+    const sh = mk(first);
+    assert.deepEqual(sh.slots.filter(windowFilter(sh, cfg)).map((x) => x.time), want);
+  }
+});

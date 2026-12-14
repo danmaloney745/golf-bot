@@ -58,9 +58,23 @@ export function parseSheet(data, dayIso) {
 }
 
 /** One line on what BRS says about each slot in the window, e.g. "08:12 open(3) | 08:20 Unavailable(locked until 19:20:38)". */
-export function describeWindow(sheet, config) {
+/**
+ * Which slots are in the window. For competitions with `slotsAfterFirst` set, the window follows the
+ * light: the first competition tee time BRS lists (it sets that by sunrise) plus the next N competition
+ * slots. Otherwise, or if there's no competition, the fixed earliest/latest times.
+ */
+export function windowFilter(sheet, config) {
   const lo = toMinutes(config.earliestTeeTime), hi = toMinutes(config.latestTeeTime);
-  const rows = sheet.slots.filter((s) => (!config.competitionsOnly || s.comp) && toMinutes(s.time) >= lo && toMinutes(s.time) <= hi);
+  const fixed = (s) => toMinutes(s.time) >= lo && toMinutes(s.time) <= hi;
+  if (!config.competitionsOnly || config.slotsAfterFirst == null || !sheet.firstComp) return fixed;
+  const comps = sheet.slots.filter((s) => s.comp && toMinutes(s.time) >= toMinutes(sheet.firstComp)).map((s) => s.time).sort();
+  const allowed = new Set(comps.slice(0, 1 + config.slotsAfterFirst));
+  return (s) => allowed.has(s.time) && fixed(s);
+}
+
+export function describeWindow(sheet, config) {
+  const inWindow = windowFilter(sheet, config);
+  const rows = sheet.slots.filter((s) => (!config.competitionsOnly || s.comp) && inWindow(s));
   if (!rows.length) return "no slots in window";
   return rows.map((s) => {
     if (s.bookable) return `${s.time} open(${s.free})`;
@@ -408,11 +422,10 @@ export async function bookDay(page, config, dayIso, partners, { dryRun, watchOnl
   // The competition's first tee time: "skip" never tries it, "fallback" tries it after every other
   // slot in the window, "target" goes for it first.
   const firstSlot = config.firstSlot || (config.skipFirstCompetitionSlot ? "skip" : "target");
-  const lo = toMinutes(config.earliestTeeTime), hi = toMinutes(config.latestTeeTime);
-  // Only slots inside the time window count, so a free slot at 11:00 never triggers a two-ball at 08:30.
-  const targets = (sheet) => sheet.slots.filter((s) => s.bookable && toMinutes(s.time) >= lo && toMinutes(s.time) <= hi
+  // Only slots inside the window count, so a free slot at 11:00 never triggers a two-ball at 08:30.
+  const targets = (sheet) => { const inWindow = windowFilter(sheet, config); return sheet.slots.filter((s) => s.bookable && inWindow(s)
     && (!config.competitionsOnly || s.comp) && (!config.emptyOnly || !s.taken)
-    && !(firstSlot === "skip" && sheet.firstComp && toMinutes(s.time) <= toMinutes(sheet.firstComp)) && ready(s));
+    && !(firstSlot === "skip" && sheet.firstComp && toMinutes(s.time) <= toMinutes(sheet.firstComp)) && ready(s)); };
   const prioritise = (list, sheet) => {
     if (firstSlot !== "fallback" || !sheet.firstComp) return list;
     return [...list.filter((s) => s.time !== sheet.firstComp), ...list.filter((s) => s.time === sheet.firstComp)];

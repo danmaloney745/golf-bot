@@ -5,8 +5,8 @@
   "teeSheetPath": "/{club}/tee-sheet/{courseId}/{yyyy}/{mm}/{dd}",
   "opensAt": "19:16",
   "competitionsOnly": true,
-  "earliestTeeTime": "07:00",
-  "latestTeeTime": "09:40",
+  "earliestTeeTime": "00:00",
+  "latestTeeTime": "23:59",
   "retryWindowSeconds": 300,
   "players": {
     "dan": {
@@ -24,5 +24,6 @@
     }
   },
   "twoBallAfterSeconds": 60,
-  "firstSlot": "target"
+  "firstSlot": "target",
+  "slotsAfterFirst": 8
 }
